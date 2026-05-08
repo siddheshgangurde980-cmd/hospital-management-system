@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}History — {{ patient.name }}{% endblock %}
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('patients') }}">Patients</a></li><li class="breadcrumb-item active">Medical History</li></ol></nav>
+  <h2 class="page-title"><i class="bi bi-clock-history me-2 text-primary"></i>Medical History</h2>
+</div>
+<div class="card-hms mb-4">
+  <div class="card-hms-body">
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+      <div class="avatar-lg">{{ patient.name[0] }}</div>
+      <div>
+        <h4 class="mb-1 fw-700">{{ patient.name }}</h4>
+        <div class="d-flex gap-3 flex-wrap text-muted small">
+          <span><i class="bi bi-person me-1"></i>{{ patient.age }} yrs, {{ patient.gender }}</span>
+          <span><i class="bi bi-telephone me-1"></i>{{ patient.phone }}</span>
+          <span><i class="bi bi-geo-alt me-1"></i>{{ patient.address }}</span>
+        </div>
+      </div>
+      <div class="ms-auto"><span class="badge bg-primary-subtle text-primary fs-6">{{ appointments|length }} appointment(s)</span></div>
+    </div>
+  </div>
+</div>
+{% if appointments %}
+<div class="timeline">
+  {% for appt in appointments %}
+  <div class="timeline-item">
+    <div class="timeline-dot status-{{ appt.status|lower }}"></div>
+    <div class="timeline-content card-hms">
+      <div class="card-hms-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><span class="fw-600">{{ appt.date }}</span><span class="badge bg-light text-dark ms-2">{{ appt.time }}</span></div>
+        <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+      </div>
+      <div class="card-hms-body">
+        <div class="row g-3">
+          <div class="col-md-4"><div class="hist-label">Doctor</div><div class="fw-500">{{ appt.doctor_name }}</div><div class="text-muted small">{{ appt.specialization }}</div></div>
+          {% if appt.medicines %}<div class="col-md-4"><div class="hist-label">Prescription</div><div class="small">{{ appt.medicines }}</div>{% if appt.dosage %}<div class="text-muted small">{{ appt.dosage }}</div>{% endif %}</div>{% endif %}
+          {% if appt.amount %}<div class="col-md-4"><div class="hist-label">Billing</div><div class="fw-500">₹{{ appt.amount }}</div><span class="badge {{ 'bg-success-subtle text-success' if appt.bill_status=='Paid' else 'bg-danger-subtle text-danger' }}">{{ appt.bill_status }}</span></div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state py-5 text-center"><i class="bi bi-journal-x text-muted" style="font-size:3rem"></i><h5 class="mt-3 text-muted">No history yet</h5><a href="{{ url_for('add_appointment') }}" class="btn btn-primary mt-2">Book Appointment</a></div>
+{% endif %}
+{% endblock %}

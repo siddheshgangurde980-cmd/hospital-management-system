@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Invoice #{{ bill.id }}{% endblock %}
+{% block content %}
+<div class="page-header mt-4 d-flex justify-content-between align-items-start flex-wrap gap-3 no-print">
+  <div><nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('billing') }}">Billing</a></li><li class="breadcrumb-item active">Invoice</li></ol></nav>
+  <h2 class="page-title"><i class="bi bi-receipt me-2 text-danger"></i>Invoice #{{ bill.id }}</h2></div>
+  <button onclick="window.print()" class="btn btn-outline-secondary no-print"><i class="bi bi-printer me-2"></i>Print</button>
+</div>
+<div class="invoice-wrap">
+  <div class="invoice-header">
+    <div class="row align-items-center">
+      <div class="col-md-7">
+        <div class="d-flex align-items-center gap-3">
+          <div class="invoice-logo"><i class="bi bi-hospital-fill"></i></div>
+          <div><h3 class="invoice-hospital-name mb-0">MediCare Hospital</h3><div class="text-muted small">123 Health Avenue, Nashik, Maharashtra 422001<br>Phone: +91 253 000 0000</div></div>
+        </div>
+      </div>
+      <div class="col-md-5 text-md-end mt-3 mt-md-0">
+        <div class="invoice-number">INVOICE</div>
+        <div class="text-muted small">#{{ '%05d'|format(bill.id) }}<br>Date: {{ bill.created_at[:10] if bill.created_at else '' }}<br>
+        <span class="badge {{ 'bg-success' if bill.status=='Paid' else 'bg-danger' }} mt-1">{{ bill.status }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="invoice-parties row mt-4">
+    <div class="col-md-6 mb-3">
+      <div class="invoice-section-label">BILLED TO</div>
+      <div class="fw-700 fs-5">{{ bill.patient_name }}</div>
+      <div class="text-muted small">Age: {{ bill.age }}, {{ bill.gender }}<br>Phone: {{ bill.patient_phone }}<br>{{ bill.address }}</div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="invoice-section-label">CONSULTING DOCTOR</div>
+      <div class="fw-700 fs-5">{{ bill.doctor_name }}</div>
+      <div class="text-muted small">{{ bill.specialization }}<br>Appointment: {{ bill.appt_date }} at {{ bill.appt_time }}<br>Status: <span class="text-success">{{ bill.appt_status }}</span></div>
+    </div>
+  </div>
+  <hr class="invoice-divider"/>
+  <table class="table invoice-table">
+    <thead><tr><th>#</th><th>Description</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Consultation Fee</strong><br><small class="text-muted">{{ bill.doctor_name }} — {{ bill.specialization }}</small></td><td class="text-end">₹{{ "%.2f"|format(bill.consultation_fee) }}</td></tr>
+      {% if bill.medicine_cost > 0 %}<tr><td>2</td><td><strong>Medicines</strong><br>{% if bill.medicines %}<small class="text-muted">{{ bill.medicines }}</small>{% endif %}</td><td class="text-end">₹{{ "%.2f"|format(bill.medicine_cost) }}</td></tr>{% endif %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2" class="text-end fw-600">Subtotal</td><td class="text-end">₹{{ "%.2f"|format(bill.amount) }}</td></tr>
+      <tr><td colspan="2" class="text-end text-muted small">GST (0%)</td><td class="text-end text-muted small">₹0.00</td></tr>
+      <tr class="invoice-total-row"><td colspan="2" class="text-end fw-700 fs-5">TOTAL</td><td class="text-end fw-700 fs-5 text-primary">₹{{ "%.2f"|format(bill.amount) }}</td></tr>
+    </tfoot>
+  </table>
+  {% if bill.medicines %}
+  <hr class="invoice-divider"/>
+  <div class="mb-3"><div class="invoice-section-label">PRESCRIPTION</div>
+    <p class="text-muted small mb-1"><strong>Medicines:</strong> {{ bill.medicines }}</p>
+    {% if bill.dosage %}<p class="text-muted small mb-1"><strong>Dosage:</strong> {{ bill.dosage }}</p>{% endif %}
+    {% if bill.rx_notes %}<p class="text-muted small mb-0"><strong>Notes:</strong> {{ bill.rx_notes }}</p>{% endif %}
+  </div>
+  {% endif %}
+  <hr class="invoice-divider"/>
+  <div class="invoice-footer text-center text-muted small">
+    <p class="mb-1">Thank you for choosing MediCare Hospital.</p>
+    <p class="mb-0">billing@medicare.hospital | +91 253 000 0000</p>
+    {% if bill.status=='Unpaid' %}<div class="no-print mt-3"><form method="POST" action="{{ url_for('mark_paid', bid=bill.id) }}" class="d-inline"><button type="submit" class="btn btn-success"><i class="bi bi-check2-all me-2"></i>Mark as Paid</button></form></div>{% endif %}
+  </div>
+</div>
+<style>@media print { .no-print, nav, footer { display:none!important; } body { background:white!important; } .invoice-wrap { box-shadow:none!important; margin:0!important; } }</style>
+{% endblock %}

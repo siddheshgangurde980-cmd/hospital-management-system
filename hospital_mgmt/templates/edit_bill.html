@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Edit Bill — MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('billing') }}">Billing</a></li><li class="breadcrumb-item active">Edit</li></ol></nav>
+  <h2 class="page-title"><i class="bi bi-pencil-square me-2 text-danger"></i>Edit Bill #{{ bill.id }}</h2>
+</div>
+<div class="col-lg-6"><div class="card-hms">
+  <div class="card-hms-header"><h5 class="mb-0">Bill for <span class="text-primary">{{ bill.patient_name }}</span></h5></div>
+  <div class="card-hms-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Consultation Fee (₹)</label><div class="input-group"><span class="input-group-text bg-light">₹</span><input type="number" name="consultation_fee" class="form-control" id="cf" min="0" step="50" value="{{ bill.consultation_fee }}" oninput="calcTotal()"/></div></div>
+        <div class="col-md-6"><label class="form-label">Medicine Cost (₹)</label><div class="input-group"><span class="input-group-text bg-light">₹</span><input type="number" name="medicine_cost" class="form-control" id="mc" min="0" step="10" value="{{ bill.medicine_cost }}" oninput="calcTotal()"/></div></div>
+        <div class="col-12"><div class="total-display">Total: ₹<span id="tot">{{ bill.amount }}</span></div></div>
+        <div class="col-12"><label class="form-label">Status</label><select name="status" class="form-select"><option value="Unpaid" {% if bill.status=='Unpaid' %}selected{% endif %}>Unpaid</option><option value="Paid" {% if bill.status=='Paid' %}selected{% endif %}>Paid</option></select></div>
+        <div class="col-12 pt-2 d-flex gap-2"><button type="submit" class="btn btn-danger"><i class="bi bi-check2-circle me-2"></i>Save</button><a href="{{ url_for('billing') }}" class="btn btn-outline-secondary">Cancel</a></div>
+      </div>
+    </form>
+  </div>
+</div></div>
+<script>function calcTotal(){const c=parseFloat(document.getElementById('cf').value)||0;const m=parseFloat(document.getElementById('mc').value)||0;document.getElementById('tot').textContent=(c+m).toFixed(2);}</script>
+{% endblock %}

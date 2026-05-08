@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('appointments') }}">Appointments</a></li>
+      <li class="breadcrumb-item active">Book New</li>
+    </ol>
+  </nav>
+  <h2 class="page-title"><i class="bi bi-calendar-plus me-2 text-warning"></i>Book Appointment</h2>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card-hms">
+      <div class="card-hms-header"><h5 class="mb-0">Appointment Details</h5></div>
+      <div class="card-hms-body">
+        <form method="POST" action="{{ url_for('add_appointment') }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label required">Select Patient</label>
+              <select name="patient_id" class="form-select" required>
+                <option value="" disabled {% if not form_data.get('patient_id') %}selected{% endif %}>-- Select patient --</option>
+                {% for p in patients %}
+                <option value="{{ p.id }}" {% if form_data.get('patient_id')|string == p.id|string %}selected{% endif %}>
+                  {{ p.name }} ({{ p.phone }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label required">Select Doctor</label>
+              <select name="doctor_id" class="form-select" required id="doctorSelect"
+                      onchange="showDocInfo(this)">
+                <option value="" disabled {% if not form_data.get('doctor_id') %}selected{% endif %}>-- Select doctor --</option>
+                {% for d in doctors %}
+                <option value="{{ d.id }}"
+                        data-spec="{{ d.specialization }}"
+                        data-from="{{ d.available_from }}"
+                        data-to="{{ d.available_to }}"
+                        data-fee="{{ d.consultation_fee }}"
+                        {% if form_data.get('doctor_id')|string == d.id|string %}selected{% endif %}>
+                  {{ d.name }} — {{ d.specialization }}
+                </option>
+                {% endfor %}
+              </select>
+              <!-- Doctor info chip -->
+              <div id="docInfoChip" class="doc-info-chip d-none mt-2">
+                <i class="bi bi-clock me-1"></i><span id="docHours"></span> &nbsp;|&nbsp;
+                <i class="bi bi-currency-rupee me-1"></i><span id="docFee"></span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Date</label>
+              <input type="date" name="date" class="form-control"
+                     min="{{ today }}"
+                     value="{{ form_data.get('date', '') }}" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Time Slot</label>
+              <select name="time" class="form-select" required>
+                <option value="" disabled {% if not form_data.get('time') %}selected{% endif %}>-- Select slot --</option>
+                {% for h in range(8, 20) %}
+                  {% for m in ['00', '30'] %}
+                  <option value="{{ '%02d'|format(h) }}:{{ m }}"
+                          {% if form_data.get('time') == '%02d'|format(h) + ':' + m %}selected{% endif %}>
+                    {{ '%02d'|format(h) }}:{{ m }}
+                  </option>
+                  {% endfor %}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes (optional)</label>
+              <textarea name="notes" class="form-control" rows="2"
+                        placeholder="Any special notes...">{{ form_data.get('notes','') }}</textarea>
+            </div>
+            <div class="col-12 pt-2 d-flex gap-2">
+              <button type="submit" class="btn btn-warning text-white">
+                <i class="bi bi-check2-circle me-2"></i>Book Appointment
+              </button>
+              <a href="{{ url_for('appointments') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div class="card-hms bg-warning-subtle border-0">
+      <div class="card-hms-body">
+        <h6 class="text-warning fw-600 mb-3"><i class="bi bi-exclamation-triangle me-2"></i>Important Notes</h6>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-2"><i class="bi bi-dot"></i>Double-booking is automatically prevented.</li>
+          <li class="mb-2"><i class="bi bi-dot"></i>A bill is auto-generated on booking.</li>
+          <li class="mb-2"><i class="bi bi-dot"></i>Appointment can be cancelled/rescheduled later.</li>
+          <li><i class="bi bi-dot"></i>Prescription can be added after the appointment.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const today = "{{ today }}";
+document.querySelector('[name="date"]').min = today;
+
+function showDocInfo(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const chip = document.getElementById('docInfoChip');
+  if (opt.value) {
+    document.getElementById('docHours').textContent =
+      opt.dataset.from + ' – ' + opt.dataset.to;
+    document.getElementById('docFee').textContent =
+      '₹' + opt.dataset.fee + ' consultation';
+    chip.classList.remove('d-none');
+  } else {
+    chip.classList.add('d-none');
+  }
+}
+</script>
+{% endblock %}

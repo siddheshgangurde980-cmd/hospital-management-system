@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header mt-4">
+  <h2 class="page-title"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h2>
+  <p class="text-muted">Overview of hospital activity</p>
+</div>
+<div class="row g-4 mb-5">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info"><div class="stat-num">{{ stats.patients }}</div><div class="stat-label">Total Patients</div></div>
+      <a href="{{ url_for('patients') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+      <div class="stat-info"><div class="stat-num">{{ stats.doctors }}</div><div class="stat-label">Doctors</div></div>
+      <a href="{{ url_for('doctors') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+      <div class="stat-info"><div class="stat-num">{{ stats.appointments }}</div><div class="stat-label">Appointments</div></div>
+      <a href="{{ url_for('appointments') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card stat-red">
+      <div class="stat-icon"><i class="bi bi-receipt-cutoff"></i></div>
+      <div class="stat-info"><div class="stat-num">{{ stats.pending_bills }}</div><div class="stat-label">Pending Bills</div></div>
+      <a href="{{ url_for('billing') }}?status=Unpaid" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card-hms mb-4">
+      <div class="card-hms-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-calendar-week me-2 text-primary"></i>Upcoming Appointments</h5>
+        <a href="{{ url_for('add_appointment') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle me-1"></i>Book New</a>
+      </div>
+      <div class="card-hms-body p-0">
+        {% if upcoming %}
+        <div class="table-responsive">
+          <table class="table table-hms mb-0">
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for appt in upcoming %}
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm">{{ appt.patient_name[0] }}</div>{{ appt.patient_name }}</div></td>
+                <td><span class="text-primary">{{ appt.doctor_name }}</span><br><small class="text-muted">{{ appt.specialization }}</small></td>
+                <td>{{ appt.date }}</td>
+                <td><span class="badge bg-light text-dark">{{ appt.time }}</span></td>
+                <td><span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4 text-center"><i class="bi bi-calendar-x text-muted" style="font-size:2rem"></i><p class="text-muted mt-2 mb-0">No upcoming appointments today.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-hms mb-4">
+      <div class="card-hms-header"><h5 class="mb-0"><i class="bi bi-lightning-fill me-2 text-warning"></i>Quick Actions</h5></div>
+      <div class="card-hms-body">
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('add_patient') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus-fill me-2"></i>Register Patient</a>
+          <a href="{{ url_for('add_doctor') }}" class="btn btn-outline-success"><i class="bi bi-person-badge me-2"></i>Add Doctor</a>
+          <a href="{{ url_for('add_appointment') }}" class="btn btn-outline-warning"><i class="bi bi-calendar-plus me-2"></i>Book Appointment</a>
+          <a href="{{ url_for('add_prescription') }}" class="btn btn-outline-info"><i class="bi bi-file-earmark-plus me-2"></i>Add Prescription</a>
+          <a href="{{ url_for('billing') }}" class="btn btn-outline-danger"><i class="bi bi-cash-stack me-2"></i>View Billing</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

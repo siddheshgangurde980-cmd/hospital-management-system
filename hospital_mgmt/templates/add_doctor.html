@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Add Doctor — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('doctors') }}">Doctors</a></li>
+      <li class="breadcrumb-item active">Add New</li>
+    </ol>
+  </nav>
+  <h2 class="page-title"><i class="bi bi-person-badge me-2 text-success"></i>Add New Doctor</h2>
+</div>
+
+<div class="col-lg-7">
+  <div class="card-hms">
+    <div class="card-hms-header"><h5 class="mb-0">Doctor Details</h5></div>
+    <div class="card-hms-body">
+      <form method="POST" action="{{ url_for('add_doctor') }}">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label required">Full Name</label>
+            <input type="text" name="name" class="form-control"
+                   placeholder="e.g. Dr. Priya Sharma"
+                   value="{{ form_data.get('name','') }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Specialization</label>
+            <select name="specialization" class="form-select" required>
+              <option value="" disabled {% if not form_data.get('specialization') %}selected{% endif %}>Select specialization</option>
+              {% for spec in ['Cardiologist','Neurologist','Pediatrician','Orthopedic','Dermatologist',
+                              'Gynecologist','ENT Specialist','Ophthalmologist','Psychiatrist',
+                              'General Physician','Dentist','Radiologist','Oncologist','Other'] %}
+              <option value="{{ spec }}" {% if form_data.get('specialization') == spec %}selected{% endif %}>{{ spec }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="tel" name="phone" class="form-control"
+                   placeholder="Mobile number"
+                   value="{{ form_data.get('phone','') }}"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Available From</label>
+            <input type="time" name="available_from" class="form-control"
+                   value="{{ form_data.get('available_from','09:00') }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Available To</label>
+            <input type="time" name="available_to" class="form-control"
+                   value="{{ form_data.get('available_to','17:00') }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Consultation Fee (₹)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light">₹</span>
+              <input type="number" name="consultation_fee" class="form-control"
+                     min="0" step="50"
+                     value="{{ form_data.get('consultation_fee','500') }}" required/>
+            </div>
+          </div>
+          <div class="col-12 pt-2 d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check2-circle me-2"></i>Add Doctor
+            </button>
+            <a href="{{ url_for('doctors') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

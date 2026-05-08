@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Edit Appointment — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('appointments') }}">Appointments</a></li>
+      <li class="breadcrumb-item active">Edit</li>
+    </ol>
+  </nav>
+  <h2 class="page-title"><i class="bi bi-pencil-square me-2 text-warning"></i>Edit Appointment</h2>
+</div>
+
+<div class="col-lg-7">
+  <div class="card-hms">
+    <div class="card-hms-header"><h5 class="mb-0">Appointment #{{ appt.id }}</h5></div>
+    <div class="card-hms-body">
+      <form method="POST" action="{{ url_for('edit_appointment', aid=appt.id) }}">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label required">Patient</label>
+            <select name="patient_id" class="form-select" required>
+              {% for p in patients %}
+              <option value="{{ p.id }}" {% if p.id == appt.patient_id %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label required">Doctor</label>
+            <select name="doctor_id" class="form-select" required>
+              {% for d in doctors %}
+              <option value="{{ d.id }}" {% if d.id == appt.doctor_id %}selected{% endif %}>{{ d.name }} — {{ d.specialization }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Date</label>
+            <input type="date" name="date" class="form-control" value="{{ appt.date.strftime('%Y-%m-%d') }}" required/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label required">Time</label>
+            <input type="time" name="time" class="form-control" value="{{ appt.time }}" required/>
+          </div>
+          <div class="col-12">
+            <label class="form-label required">Status</label>
+            <select name="status" class="form-select">
+              <option value="Scheduled" {% if appt.status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+              <option value="Completed" {% if appt.status == 'Completed' %}selected{% endif %}>Completed</option>
+              <option value="Cancelled" {% if appt.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2">{{ appt.notes or '' }}</textarea>
+          </div>
+          <div class="col-12 pt-2 d-flex gap-2">
+            <button type="submit" class="btn btn-warning text-white">
+              <i class="bi bi-check2-circle me-2"></i>Save Changes
+            </button>
+            <a href="{{ url_for('appointments') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

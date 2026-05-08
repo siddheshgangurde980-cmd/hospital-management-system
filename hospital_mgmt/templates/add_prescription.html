@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Add Prescription — MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('prescriptions') }}">Prescriptions</a></li><li class="breadcrumb-item active">Add New</li></ol></nav>
+  <h2 class="page-title"><i class="bi bi-file-earmark-plus me-2 text-info"></i>Add Prescription</h2>
+</div>
+<div class="col-lg-8">
+  <div class="card-hms">
+    <div class="card-hms-header"><h5 class="mb-0">Prescription Details</h5></div>
+    <div class="card-hms-body">
+      {% if appointments %}
+      <form method="POST">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label required">Select Appointment</label>
+            <select name="appointment_id" class="form-select" required>
+              <option value="" disabled {% if not form_data.get('appointment_id') %}selected{% endif %}>-- Select --</option>
+              {% for appt in appointments %}<option value="{{ appt.id }}" {% if form_data.get('appointment_id')|string==appt.id|string %}selected{% endif %}>#{{ appt.id }} — {{ appt.patient_name }} with {{ appt.doctor_name }} on {{ appt.date }} @ {{ appt.time }}</option>{% endfor %}
+            </select></div>
+          <div class="col-12"><label class="form-label required">Medicines</label><textarea name="medicines" class="form-control" rows="3" required placeholder="e.g. Paracetamol 500mg, Vitamin C">{{ form_data.get('medicines','') }}</textarea></div>
+          <div class="col-12"><label class="form-label">Dosage</label><textarea name="dosage" class="form-control" rows="2" placeholder="e.g. 1 tablet twice daily after meals">{{ form_data.get('dosage','') }}</textarea></div>
+          <div class="col-md-6"><label class="form-label">Medicine Cost (₹)</label><div class="input-group"><span class="input-group-text bg-light">₹</span><input type="number" name="medicine_cost" class="form-control" min="0" step="10" value="{{ form_data.get('medicine_cost',0) }}"/></div></div>
+          <div class="col-12"><label class="form-label">Doctor's Notes</label><textarea name="notes" class="form-control" rows="2" placeholder="Follow-up instructions...">{{ form_data.get('notes','') }}</textarea></div>
+          <div class="col-12 pt-2 d-flex gap-2"><button type="submit" class="btn btn-info text-white"><i class="bi bi-check2-circle me-2"></i>Save Prescription</button><a href="{{ url_for('prescriptions') }}" class="btn btn-outline-secondary">Cancel</a></div>
+        </div>
+      </form>
+      {% else %}
+      <div class="empty-state py-5 text-center"><i class="bi bi-calendar-x text-muted" style="font-size:3rem"></i><h5 class="mt-3 text-muted">No available appointments</h5><a href="{{ url_for('add_appointment') }}" class="btn btn-warning text-white">Book Appointment</a></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

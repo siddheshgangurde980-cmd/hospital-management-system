@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Register Patient — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="page-header mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('patients') }}">Patients</a></li>
+      <li class="breadcrumb-item active">Register New</li>
+    </ol>
+  </nav>
+  <h2 class="page-title"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Register New Patient</h2>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card-hms">
+      <div class="card-hms-header">
+        <h5 class="mb-0">Patient Information</h5>
+      </div>
+      <div class="card-hms-body">
+        <form method="POST" action="{{ url_for('add_patient') }}" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label required">Full Name</label>
+              <input type="text" name="name" class="form-control"
+                     placeholder="e.g. Amit Joshi"
+                     value="{{ form_data.get('name', '') }}" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Age</label>
+              <input type="number" name="age" class="form-control" min="0" max="150"
+                     placeholder="e.g. 35"
+                     value="{{ form_data.get('age', '') }}" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label required">Gender</label>
+              <select name="gender" class="form-select" required>
+                <option value="" disabled {% if not form_data.get('gender') %}selected{% endif %}>Select gender</option>
+                <option value="Male"   {% if form_data.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if form_data.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Other"  {% if form_data.get('gender') == 'Other' %}selected{% endif %}>Other</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label required">Phone Number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-telephone text-muted"></i></span>
+                <input type="tel" name="phone" class="form-control"
+                       placeholder="10-digit mobile number"
+                       value="{{ form_data.get('phone', '') }}" required/>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label required">Address</label>
+              <textarea name="address" class="form-control" rows="3"
+                        placeholder="Full address...">{{ form_data.get('address', '') }}</textarea>
+            </div>
+            <div class="col-12 pt-2 d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-circle me-2"></i>Register Patient
+              </button>
+              <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div class="card-hms bg-primary-subtle border-0">
+      <div class="card-hms-body">
+        <h6 class="text-primary fw-600 mb-3"><i class="bi bi-info-circle me-2"></i>Tips</h6>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-2"><i class="bi bi-dot"></i> All fields marked <span class="text-danger">*</span> are required.</li>
+          <li class="mb-2"><i class="bi bi-dot"></i> Use a valid 10-digit phone number.</li>
+          <li class="mb-2"><i class="bi bi-dot"></i> Patient records are linked to appointments automatically.</li>
+          <li><i class="bi bi-dot"></i> You can edit this record later from the Patients list.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
